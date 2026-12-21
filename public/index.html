@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c0d12">
+<title>Sur Music</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon.svg">
+<link rel="apple-touch-icon" href="/icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0c0d12;--bg2:#171922;--bg3:#232634;--ink:#f3f1ec;--mute:#9aa0ae;--acc:#ff7a45;--acc2:#ff3d6e;--nav:64px;--mini:68px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Hind Siliguri",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+svg{width:24px;height:24px;fill:currentColor;flex:none}
+#app{height:100%;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0)}
+header{display:flex;align-items:center;gap:10px;padding:12px 16px 6px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:1.35rem;letter-spacing:-.01em}
+.logo i{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center}
+.logo i svg{width:16px;height:16px;fill:var(--bg)}
+header .sp{flex:1}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:8px 16px 10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:7px 14px;border-radius:9px;background:var(--bg3);font-weight:500;font-size:.95rem}
+.chip.on{background:var(--ink);color:var(--bg)}
+#view{flex:1;overflow-y:auto;padding:4px 0 calc(var(--nav) + var(--mini) + 24px + env(safe-area-inset-bottom,0));-webkit-overflow-scrolling:touch}
+h2{font-size:1.35rem;margin:22px 16px 10px;display:flex;align-items:center;justify-content:space-between}
+.pill{font-size:.85rem;font-weight:500;border:1px solid var(--mute);border-radius:99px;padding:4px 12px}
+.row{display:flex;align-items:center;gap:12px;padding:6px 8px 6px 16px}
+.row .art{width:48px;height:48px;border-radius:6px;background:var(--bg3) center/cover;flex:none}
+.row .tx{flex:1;min-width:0}
+.t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+.s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute);font-size:.88rem}
+.row.cur .t{color:var(--acc)}
+.more{width:40px;height:40px;display:grid;place-items:center;color:var(--mute)}
+.cards{display:flex;gap:12px;overflow-x:auto;padding:0 16px;scrollbar-width:none}
+.cards::-webkit-scrollbar{display:none}
+.card{flex:none;width:140px}
+.card .art{width:140px;height:140px;border-radius:8px;background:var(--bg3) center/cover;margin-bottom:6px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px}
+.tile{border-radius:10px;padding:16px 14px;min-height:78px;font-weight:700;font-size:1.05rem;text-align:left;color:#fff;background:linear-gradient(135deg,var(--c1),var(--c2))}
+.search{margin:6px 16px 8px;display:flex;align-items:center;gap:8px;background:var(--bg2);border-radius:12px;padding:0 12px}
+.search input{flex:1;background:none;border:0;color:var(--ink);font:inherit;padding:13px 0;outline:none;min-width:0}
+.empty,.load{color:var(--mute);text-align:center;padding:36px 24px}
+.back{display:flex;align-items:center;gap:6px;padding:8px 12px;font-weight:600}
+#mini{position:fixed;left:8px;right:8px;bottom:calc(var(--nav) + env(safe-area-inset-bottom,0) + 6px);height:var(--mini);background:var(--bg3);border-radius:12px;display:none;align-items:center;gap:12px;padding:0 8px 0 8px;overflow:hidden;z-index:5}
+#mini .art{width:50px;height:50px;border-radius:6px;background:var(--bg2) center/cover;flex:none}
+#mini .tx{flex:1;min-width:0}
+#mini .bar{position:absolute;left:0;bottom:0;height:3px;background:var(--acc);width:0}
+.ib{width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
+nav{position:fixed;left:0;right:0;bottom:0;height:calc(var(--nav) + env(safe-area-inset-bottom,0));padding-bottom:env(safe-area-inset-bottom,0);background:var(--bg);border-top:1px solid var(--bg3);display:flex;z-index:6}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.75rem;color:var(--mute)}
+nav button.on{color:var(--ink)}
+#full{position:fixed;inset:0;background:linear-gradient(180deg,#2a1f2e,var(--bg) 70%);z-index:10;display:none;flex-direction:column;padding:calc(env(safe-area-inset-top,0) + 10px) 22px calc(env(safe-area-inset-bottom,0) + 18px);overflow-y:auto}
+#full .top{display:flex;justify-content:space-between;align-items:center}
+#full .big{width:100%;max-width:340px;aspect-ratio:1;border-radius:14px;background:var(--bg3) center/cover;margin:18px auto;box-shadow:0 18px 40px #0008}
+#full h3{margin:0;font-size:1.35rem}
+#full .ar{color:var(--mute);margin-bottom:10px}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.times{display:flex;justify-content:space-between;color:var(--mute);font-size:.8rem}
+.ctl{display:flex;align-items:center;justify-content:space-between;margin:8px 0 14px}
+.ctl .play{width:68px;height:68px;border-radius:50%;background:var(--ink);color:var(--bg)}
+.ctl .play svg{width:34px;height:34px}
+.ctl .on{color:var(--acc)}
+#sheet{position:fixed;inset:0;background:#0009;z-index:20;display:none;align-items:flex-end}
+#sheet .box{width:100%;background:var(--bg2);border-radius:18px 18px 0 0;padding:14px 8px calc(env(safe-area-inset-bottom,0) + 12px)}
+#sheet .box button{display:block;width:100%;text-align:left;padding:14px 16px;font-size:1.02rem}
+#sheet .hd{padding:6px 16px 10px;border-bottom:1px solid var(--bg3);margin-bottom:4px}
+.dl{display:block;padding:14px 16px;color:var(--acc);font-size:1.02rem;font-weight:600}
+.sug{width:100%;text-align:left;padding-top:10px;padding-bottom:10px}
+.sec{font-size:1.05rem;margin:14px 16px 4px}
+#toast{position:fixed;left:50%;bottom:calc(var(--nav) + var(--mini) + 30px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:99px;font-size:.9rem;z-index:30;display:none;max-width:90%}
+@media (min-width:700px){#app,#full{max-width:560px;margin:0 auto}#mini,nav{max-width:560px;margin:0 auto}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="logo"><i><svg viewBox="0 0 24 24"><path d="M12 3v10.5A4 4 0 1 0 14 17V7h4V3z"/></svg></i>Sur</div>
+    <div class="sp"></div>
+    <button class="ib" id="goSearch" aria-label="Search"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.8l-.3-.3A6.5 6.5 0 1 0 14 15.5l.3.3v.8l5 5 1.5-1.5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg></button>
+  </header>
+  <div class="chips" id="chips"></div>
+  <div id="view"></div>
+</div>
+
+<div id="mini">
+  <div class="art" id="mArt"></div>
+  <div class="tx" id="mTx"><div class="t" id="mT"></div><div class="s" id="mS"></div></div>
+  <button class="ib" id="mPlay" aria-label="Play or pause"></button>
+  <div class="bar" id="mBar"></div>
+</div>
+
+<nav>
+  <button data-tab="home" class="on"><svg viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h5v-6h4v6h5v-8h3z"/></svg>Home</button>
+  <button data-tab="explore"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm3.5 6.5-2 5-5 2 2-5z"/></svg>Explore</button>
+  <button data-tab="library"><svg viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg>Library</button>
+</nav>
+
+<div id="full">
+  <div class="top">
+    <button class="ib" id="fClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M7.4 8.6 12 13.2l4.6-4.6L18 10l-6 6-6-6z"/></svg></button>
+    <span style="color:var(--mute)">Now playing</span>
+    <button class="ib" id="fMore" aria-label="More"><svg viewBox="0 0 24 24"><path d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg></button>
+  </div>
+  <div class="big" id="fArt"></div>
+  <h3 id="fT"></h3><div class="ar" id="fS"></div>
+  <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Seek">
+  <div class="times"><span id="cur">0:00</span><span id="dur">0:00</span></div>
+  <div class="ctl">
+    <button class="ib" id="bShuf" aria-label="Shuffle"><svg viewBox="0 0 24 24"><path d="M17 3l4 4-4 4V8h-2.6l-3.1 4.4L8.9 16H5v-2h2.9l2.5-3.6L7.9 7H5V5h3.9l2.9 4.1L14.4 6H17zm0 10 4 4-4 4v-3h-2.6l-2.5-3.6 1.2-1.7L14.9 16H17z"/></svg></button>
+    <button class="ib" id="bPrev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6L18 18V6z"/></svg></button>
+    <button class="ib play" id="bPlay" aria-label="Play or pause"></button>
+    <button class="ib" id="bNext" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg></button>
+    <button class="ib" id="bRep" aria-label="Repeat"><svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2z"/></svg></button>
+  </div>
+  <div style="display:flex;justify-content:center"><button class="chip" id="bLike">♡ Like</button></div>
+  <h2 style="margin:18px 0 6px">Up next</h2>
+  <div id="upnext" style="margin:0 -22px"></div>
+</div>
+
+<div id="sheet"><div class="box" id="sheetBox"></div></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+const HOST = "https://api.audius.co";
+const APP = "SurMusic";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ICON = {
+  play: '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',
+  pause: '<svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>',
+  more: '<svg viewBox="0 0 24 24"><path d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg>',
+  back: '<svg viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg>',
+};
+
+/* ---------- storage ---------- */
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+let liked = store.get("sur_liked", []);
+let recent = store.get("sur_recent", []);
+
+/* ---------- api ---------- */
+const cache = new Map();
+async function api(path, params = {}) {
+  const qs = new URLSearchParams({ ...params, app_name: APP }).toString();
+  const url = `${HOST}/v1${path}?${qs}`;
+  if (cache.has(url)) return cache.get(url);
+  const r = await fetch(url);
+  if (!r.ok) throw new Error("API " + r.status);
+  const j = await r.json();
+  const out = (j.data || []).map(norm).filter(Boolean);
+  cache.set(url, out);
+  return out;
+}
+function norm(t) {
+  if (!t || !t.id || t.is_streamable === false) return null;
+  const a = t.artwork || {};
+  return {
+    id: t.id,
+    title: t.title || "Untitled",
+    artist: t.user?.name || "Unknown",
+    art: a["480x480"] || a["150x150"] || a["1000x1000"] || "",
+    dur: t.duration || 0,
+    plays: t.play_count || 0,
+    src: "audius",
+  };
+}
+const streamUrl = (id) => `${HOST}/v1/tracks/${id}/stream?app_name=${APP}`;
+
+/* ---------- moods / genres ---------- */
+const MOODS = [
+  ["Relax", "chill relax"], ["Feel good", "happy"], ["Energise", "energy"], ["Romance", "love"],
+  ["Focus", "focus"], ["Party", "party"], ["Sad", "sad"], ["Hindi", "hindi"], ["Bangla", "bangla"],
+];
+const GENRES = [
+  ["Lo-Fi", "#7f5af0", "#2cb67d"], ["Pop", "#ff6b9d", "#c44569"], ["Electronic", "#00b4db", "#0083b0"],
+  ["Hip-Hop/Rap", "#f7971e", "#c0392b"], ["Acoustic", "#a8c0a0", "#4b7a5a"], ["Ambient", "#5f72bd", "#9b23ea"],
+  ["Rock", "#e52d27", "#8e0e00"], ["Jazz", "#c79081", "#6a3a2a"], ["R&B/Soul", "#8e2de2", "#4a00e0"],
+  ["Classical", "#bdc3c7", "#2c3e50"], ["Devotional", "#f9d423", "#e65c00"], ["World", "#11998e", "#38ef7d"],
+];
+
+/* ---------- player ---------- */
+const audio = new Audio();
+audio.preload = "auto";
+let queue = [], qi = -1, shuffle = false, repeat = 0; // 0 off, 1 all, 2 one
+
+function curTrack() { return queue[qi]; }
+function playList(list, i) { queue = list.slice(); qi = i; load(true); }
+/* ---------- multi-source (সার্ভার প্রক্সি: /api/sur) ---------- */
+async function sur(op, params = {}) {
+  const r = await fetch("/api/sur?" + new URLSearchParams({ op, ...params }));
+  const j = await r.json().catch(() => ({}));
+  if (!j.ok) throw new Error(j.error || "failed");
+  return j;
+}
+const hid = (s) => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+const resolved = new Map(); // সেশন-ক্যাশ: track id -> audio url
+async function resolveAudio(t, force) {
+  if (!t.src || t.src === "audius") return streamUrl(t.id);
+  if (!force && resolved.has(t.id)) return resolved.get(t.id);
+  if (!force && t.audio) return t.audio;
+  let u;
+  if (t.yt) u = (await sur("audio", { url: t.yt })).audio;
+  else { const r = await sur("search", { q: (t.title + " " + (t.artist || "")).trim() }); u = r.tracks?.[0]?.audio; }
+  if (!u) throw new Error("no audio");
+  resolved.set(t.id, u); return u;
+}
+async function fromLink(u) {
+  const yt = /(youtube\.com|youtu\.be)/i.test(u);
+  const r = await sur(yt ? "audio" : "link", { url: u });
+  let host = "Link"; try { host = new URL(u).hostname.replace(/^www\./, ""); } catch {}
+  const t = { id: "l:" + hid(u), title: r.title || "Link থেকে গান", artist: r.artist || (yt ? "YouTube" : host), art: r.art || "", dur: r.dur || 0, plays: 0, src: yt ? "yt" : "direct", yt: yt ? u : undefined, audio: yt ? undefined : r.audio };
+  if (yt) resolved.set(t.id, r.audio);
+  return t;
+}
+
+let loadTok = 0, fails = 0; const triedFb = new Set();
+async function load(autoplay) {
+  const t = curTrack(); if (!t) return;
+  const my = ++loadTok; triedFb.delete(t.id);
+  recent = [t, ...recent.filter((x) => x.id !== t.id)].slice(0, 30);
+  store.set("sur_recent", recent);
+  paintPlayer(); mediaSession();
+  audio.pause();
+  try {
+    if (t.src && t.src !== "audius" && !t.audio && !resolved.has(t.id)) toast("গান আনা হচ্ছে…");
+    const url = await resolveAudio(t, false);
+    if (my !== loadTok) return;
+    audio.src = url;
+    if (autoplay) audio.play().catch(() => {});
+  } catch { if (my === loadTok) skipBad(); }
+}
+function skipBad() {
+  toast("এই গানটা চালানো যাচ্ছে না, পরেরটা চলছে");
+  if (++fails > Math.min(queue.length, 5)) { fails = 0; return; }
+  setTimeout(() => next(false), 800);
+}
+function next(auto) {
+  if (!queue.length) return;
+  if (auto && repeat === 2) { audio.currentTime = 0; audio.play(); return; }
+  if (shuffle) qi = Math.floor(Math.random() * queue.length);
+  else if (qi + 1 < queue.length) qi++;
+  else if (repeat === 1 || !auto) qi = 0;
+  else { audio.pause(); return; }
+  load(true);
+}
+function prev() {
+  if (audio.currentTime > 4) { audio.currentTime = 0; return; }
+  qi = qi > 0 ? qi - 1 : queue.length - 1; load(true);
+}
+function toggle() { if (!curTrack()) return; audio.paused ? audio.play().catch(() => {}) : audio.pause(); }
+audio.addEventListener("ended", () => next(true));
+audio.addEventListener("play", paintPlay);
+audio.addEventListener("pause", paintPlay);
+audio.addEventListener("playing", () => { fails = 0; });
+audio.addEventListener("error", async () => {
+  const t = curTrack(); if (!t || !audio.src) return;
+  if (t.src && t.src !== "audius" && !triedFb.has(t.id)) { // লিংক মেয়াদোত্তীর্ণ হলে নতুন করে আনো
+    triedFb.add(t.id); const my = loadTok;
+    try { const u = await resolveAudio(t, true); if (my !== loadTok) return; audio.src = u; audio.play().catch(() => {}); return; } catch {}
+  }
+  skipBad();
+});
+audio.addEventListener("timeupdate", () => {
+  const d = audio.duration || curTrack()?.dur || 0, c = audio.currentTime || 0;
+  $("mBar").style.width = d ? (c / d) * 100 + "%" : "0";
+  if (!seeking) $("seek").value = d ? (c / d) * 1000 : 0;
+  $("cur").textContent = fmt(c); $("dur").textContent = fmt(d);
+});
+let seeking = false;
+$("seek").addEventListener("input", () => { seeking = true; });
+$("seek").addEventListener("change", () => {
+  const d = audio.duration || curTrack()?.dur || 0;
+  audio.currentTime = (d * $("seek").value) / 1000; seeking = false;
+});
+const fmt = (s) => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+
+function paintPlay() {
+  const ic = audio.paused ? ICON.play : ICON.pause;
+  $("mPlay").innerHTML = ic; $("bPlay").innerHTML = ic;
+}
+function paintPlayer() {
+  const t = curTrack(); if (!t) return;
+  $("mini").style.display = "flex";
+  const bg = t.art ? `url("${t.art}")` : "";
+  $("mArt").style.backgroundImage = bg; $("fArt").style.backgroundImage = bg;
+  $("mT").textContent = t.title; $("mS").textContent = t.artist;
+  $("fT").textContent = t.title; $("fS").textContent = t.artist;
+  $("bLike").textContent = isLiked(t.id) ? "♥ Liked" : "♡ Like";
+  $("bShuf").classList.toggle("on", shuffle);
+  $("bRep").classList.toggle("on", repeat > 0);
+  $("bRep").style.opacity = repeat === 2 ? 1 : 0.95;
+  paintPlay();
+  $("upnext").innerHTML = queue.slice(qi + 1, qi + 11).map((x, k) => rowHtml(x, qi + 1 + k, false, "q")).join("") || '<div class="empty">আর কোনো গান নেই</div>';
+  document.querySelectorAll(".row").forEach((r) => r.classList.toggle("cur", r.dataset.id === t.id && r.dataset.src !== "q"));
+}
+function mediaSession() {
+  if (!("mediaSession" in navigator)) return;
+  const t = curTrack();
+  navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: t.artist, artwork: t.art ? [{ src: t.art, sizes: "480x480" }] : [] });
+  navigator.mediaSession.setActionHandler("play", toggle);
+  navigator.mediaSession.setActionHandler("pause", toggle);
+  navigator.mediaSession.setActionHandler("nexttrack", () => next(false));
+  navigator.mediaSession.setActionHandler("previoustrack", prev);
+}
+const isLiked = (id) => liked.some((x) => x.id === id);
+function toggleLike(t) {
+  if (isLiked(t.id)) { liked = liked.filter((x) => x.id !== t.id); toast("Library থেকে সরানো হয়েছে"); }
+  else { liked = [t, ...liked]; toast("Library তে যোগ হয়েছে"); }
+  store.set("sur_liked", liked); paintPlayer();
+  if (tab === "library" && !listCtx) render();
+}
+
+/* ---------- ui helpers ---------- */
+let toastTimer;
+function toast(m) { const t = $("toast"); t.textContent = m; t.style.display = "block"; clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.style.display = "none"), 2200); }
+let shown = []; // tracks currently shown in #view, by index
+function rowHtml(t, i, withMore = true, src = "v") {
+  return `<div class="row${curTrack()?.id === t.id && src !== "q" ? " cur" : ""}" data-i="${i}" data-id="${esc(t.id)}" data-src="${src}">
+    <div class="art" style="background-image:url('${esc(t.art)}')"></div>
+    <div class="tx"><div class="t">${esc(t.title)}</div><div class="s">${esc(t.artist)}${t.plays ? " • " + short(t.plays) + " plays" : ""}</div></div>
+    ${withMore ? `<button class="more" data-more="${i}" aria-label="More">${ICON.more}</button>` : ""}
+  </div>`;
+}
+function short(n) { return n >= 1e6 ? (n / 1e6).toFixed(1) + "m" : n >= 1e3 ? Math.round(n / 1e3) + "k" : String(n); }
+function cardsHtml(list, base) {
+  return `<div class="cards">${list.map((t, i) => `<div class="card" data-i="${base + i}"><div class="art" style="background-image:url('${esc(t.art)}')"></div><div class="t">${esc(t.title)}</div><div class="s">${esc(t.artist)}</div></div>`).join("")}</div>`;
+}
+const loading = '<div class="load">লোড হচ্ছে…</div>';
+const failed = '<div class="empty">গান আনা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।<br><br><button class="chip on" onclick="render()">Retry</button></div>';
+
+/* ---------- views ---------- */
+let tab = "home", mood = null, listCtx = null, token = 0;
+
+function setChips(on) {
+  $("chips").style.display = on ? "flex" : "none";
+  if (!on) return;
+  $("chips").innerHTML = [["All", null], ...MOODS].map(([n, q]) => `<button class="chip${mood === q ? " on" : ""}" data-q="${q ?? ""}">${n}</button>`).join("");
+}
+async function render() {
+  const my = ++token, v = $("view");
+  document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
+  if (listCtx) return renderList(my);
+  setChips(tab === "home");
+  try {
+    if (tab === "home") {
+      v.innerHTML = loading;
+      if (mood) {
+        const res = await api("/tracks/search", { query: mood, limit: 30 });
+        if (my !== token) return;
+        shown = res;
+        v.innerHTML = `<h2>${esc(MOODS.find((m) => m[1] === mood)[0])}<button class="pill" data-all>Play all</button></h2>` + (res.map((t, i) => rowHtml(t, i)).join("") || '<div class="empty">কিছু পাওয়া যায়নি</div>');
+        return;
+      }
+      const [trend, ...rest] = await Promise.all([
+        api("/tracks/trending", { time: "week", limit: 20 }),
+        ...["Lo-Fi", "Pop", "Electronic", "Hip-Hop/Rap", "Acoustic"].map((g) => api("/tracks/trending", { genre: g, time: "week", limit: 12 }).catch(() => [])),
+      ]);
+      if (my !== token) return;
+      shown = [...trend];
+      let html = "";
+      if (recent.length) { const base = shown.length; shown.push(...recent.slice(0, 10)); html += `<h2>Listen again</h2>` + cardsHtml(recent.slice(0, 10), base); }
+      html += `<h2>Trending songs for you<button class="pill" data-all>Play all</button></h2>` + trend.slice(0, 6).map((t, i) => rowHtml(t, i)).join("");
+      const names = ["Lo-Fi", "Pop", "Electronic", "Hip-Hop/Rap", "Acoustic"];
+      rest.forEach((list, k) => { if (!list.length) return; const base = shown.length; shown.push(...list); html += `<h2>${names[k]} <button class="pill" data-genre="${esc(names[k])}">See all</button></h2>` + cardsHtml(list, base); });
+      v.innerHTML = html;
+    } else if (tab === "explore") {
+      shown = [];
+      v.innerHTML = `<h2>Browse by genre</h2><div class="grid">${GENRES.map(([g, a, b]) => `<button class="tile" style="--c1:${a};--c2:${b}" data-genre="${esc(g)}">${esc(g)}</button>`).join("")}</div>
+      <h2>Moods</h2><div class="grid">${MOODS.map(([n, q]) => `<button class="tile" style="--c1:#2b2f45;--c2:#3d4266" data-mood="${esc(q)}">${esc(n)}</button>`).join("")}</div>`;
+    } else if (tab === "library") {
+      shown = liked.slice();
+      v.innerHTML = `<h2>Liked songs${liked.length ? `<button class="pill" data-all>Play all</button>` : ""}</h2>` +
+        (liked.length ? liked.map((t, i) => rowHtml(t, i)).join("") : '<div class="empty">এখনো কিছু Like করেননি। যেকোনো গানের ⋮ মেনু থেকে Library তে যোগ করুন।</div>');
+    } else if (tab === "search") {
+      v.innerHTML = `<div class="search"><svg viewBox="0 0 24 24" style="color:var(--mute)"><path d="M15.5 14h-.8l-.3-.3A6.5 6.5 0 1 0 14 15.5l.3.3v.8l5 5 1.5-1.5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg><input id="q" type="search" placeholder="গান বা শিল্পীর নাম" autocomplete="off"></div><div style="padding:0 16px 6px"><button class="chip" id="aiBtn">✨ AI দিয়ে গান সাজেস্ট</button> <span class="s">বা YouTube / Facebook লিংক পেস্ট করুন</span></div><div id="res"></div>`;
+      const inp = $("q"); inp.focus(); let tm;
+      inp.addEventListener("input", () => { clearTimeout(tm); tm = setTimeout(() => doSearch(inp.value.trim()), 350); });
+      $("aiBtn").addEventListener("click", () => aiSuggest(inp.value.trim()));
+    }
+  } catch (e) { if (my === token) $("view").innerHTML = failed; }
+}
+let searchTok = 0;
+async function doSearch(q) {
+  const box = $("res"); if (!box) return;
+  const my = ++searchTok;
+  if (!q) { box.innerHTML = '<div class="empty">কী শুনতে চান লিখুন</div>'; shown = []; return; }
+  box.innerHTML = loading;
+  try {
+    if (/^https?:\/\//i.test(q)) {
+      const t = await fromLink(q);
+      if (my !== searchTok || !$("res")) return;
+      shown = [t]; box.innerHTML = rowHtml(t, 0); return;
+    }
+    const [top, aud] = await Promise.all([
+      sur("search", { q }).then((r) => r.tracks || []).catch(() => []),
+      api("/tracks/search", { query: q, limit: 30 }).catch(() => []),
+    ]);
+    if (my !== searchTok || !$("res")) return;
+    shown = [...top, ...aud];
+    let h = "";
+    if (top.length) h += '<h2 class="sec">YouTube / Spotify</h2>' + top.map((t, i) => rowHtml(t, i)).join("");
+    if (aud.length) h += '<h2 class="sec">Audius</h2>' + aud.map((t, i) => rowHtml(t, top.length + i)).join("");
+    box.innerHTML = h || '<div class="empty">কিছু পাওয়া যায়নি</div>';
+  } catch { if (my === searchTok && $("res")) box.innerHTML = '<div class="empty">লিংক থেকে গান আনা যায়নি। অন্য লিংক বা নাম দিয়ে চেষ্টা করুন।</div>'; }
+}
+async function aiSuggest(d) {
+  const box = $("res"); if (!box) return;
+  if (!d) return toast("আগে লিখুন কেমন গান চান");
+  ++searchTok; shown = []; box.innerHTML = loading;
+  try {
+    const r = await sur("ai", { text: `Suggest 8 real songs for: ${d}. Reply ONLY with 8 lines in the format "Song title - Artist". No numbering, no extra text.` });
+    const lines = (r.text || "").split("\n").map((x) => x.replace(/^\s*(\d+[.)]|[-*•])\s*/, "").trim()).filter((x) => x.length > 2 && x.length < 90).slice(0, 10);
+    if (!$("res")) return;
+    box.innerHTML = lines.length ? '<h2 class="sec">AI সাজেশন (ট্যাপ করে সার্চ)</h2>' + lines.map((l) => `<button class="row sug" data-sug="${esc(l)}"><div class="tx"><div class="t">${esc(l)}</div></div></button>`).join("") : '<div class="empty">সাজেশন পাওয়া যায়নি</div>';
+  } catch { if ($("res")) box.innerHTML = '<div class="empty">AI এখন উত্তর দিচ্ছে না, পরে চেষ্টা করুন।</div>'; }
+}
+async function renderList(my) {
+  const v = $("view"); setChips(false);
+  v.innerHTML = `<button class="back" data-back>${ICON.back} ${esc(listCtx.title)}</button>` + loading;
+  try {
+    const res = listCtx.genre ? await api("/tracks/trending", { genre: listCtx.genre, time: "week", limit: 40 }) : await api("/tracks/search", { query: listCtx.q, limit: 40 });
+    if (my !== token) return;
+    shown = res;
+    v.innerHTML = `<button class="back" data-back>${ICON.back} ${esc(listCtx.title)}</button><h2 style="margin-top:6px">${esc(listCtx.title)}<button class="pill" data-all>Play all</button></h2>` + (res.map((t, i) => rowHtml(t, i)).join("") || '<div class="empty">কিছু পাওয়া যায়নি</div>');
+  } catch { v.innerHTML = failed; }
+}
+
+/* ---------- sheet ---------- */
+function openSheet(t) {
+  $("sheetBox").innerHTML = `<div class="hd"><div class="t">${esc(t.title)}</div><div class="s">${esc(t.artist)}</div></div>
+    <button data-a="next">Play next</button><button data-a="queue">Add to queue</button>
+    <button data-a="like">${isLiked(t.id) ? "Library থেকে সরান" : "Library তে যোগ করুন"}</button>${t.yt ? '<button data-a="vid">🎬 ভিডিও লিংক</button>' : ""}<button data-a="mp3">⬇ MP3 লিংক</button><button data-a="x">বন্ধ করুন</button>`;
+  $("sheet").style.display = "flex";
+  $("sheetBox").onclick = (e) => {
+    const a = e.target.dataset.a; if (!a) return;
+    if (a === "mp3" || a === "vid") return getLinks(t, a);
+    if (a === "next") { if (!queue.length) playList([t], 0); else queue.splice(qi + 1, 0, t); toast("পরে চলবে"); }
+    if (a === "queue") { if (!queue.length) playList([t], 0); else queue.push(t); toast("Queue তে যোগ হয়েছে"); }
+    if (a === "like") toggleLike(t);
+    $("sheet").style.display = "none"; if (curTrack()) paintPlayer();
+  };
+}
+async function getLinks(t, kind) {
+  const box = $("sheetBox"), hd = box.querySelector(".hd").outerHTML;
+  box.innerHTML = hd + '<div class="load">লিংক আনা হচ্ছে…</div>';
+  try {
+    const u = kind === "mp3" ? await resolveAudio(t, false) : (await sur("video", { url: t.yt })).video;
+    box.innerHTML = hd + `<a class="dl" href="${esc(u)}" target="_blank" rel="noopener" download>${kind === "mp3" ? "MP3 খুলুন / ডাউনলোড" : "ভিডিও খুলুন / ডাউনলোড"}</a><button data-a="x">বন্ধ করুন</button>`;
+  } catch { box.innerHTML = hd + '<div class="empty">লিংক পাওয়া যায়নি</div><button data-a="x">বন্ধ করুন</button>'; }
+}
+$("sheet").addEventListener("click", (e) => { if (e.target === $("sheet")) $("sheet").style.display = "none"; });
+
+/* ---------- events ---------- */
+$("view").addEventListener("click", (e) => {
+  const t = e.target;
+  const sg = t.closest("[data-sug]"); if (sg) { const i = $("q"); if (i) i.value = sg.dataset.sug; return doSearch(sg.dataset.sug); }
+  const more = t.closest("[data-more]"); if (more) return openSheet(shown[+more.dataset.more]);
+  if (t.closest("[data-back]")) { listCtx = null; return render(); }
+  if (t.closest("[data-all]")) { if (shown.length) playList(shown, 0); return; }
+  const g = t.closest("[data-genre]"); if (g) { listCtx = { title: g.dataset.genre, genre: g.dataset.genre }; return render(); }
+  const m = t.closest("[data-mood]"); if (m) { const n = MOODS.find((x) => x[1] === m.dataset.mood); listCtx = { title: n[0], q: n[1] }; return render(); }
+  const el = t.closest("[data-i]"); if (el) playList(shown, +el.dataset.i);
+});
+$("chips").addEventListener("click", (e) => { const c = e.target.closest("[data-q]"); if (!c) return; mood = c.dataset.q || null; render(); });
+document.querySelector("nav").addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (!b) return; tab = b.dataset.tab; listCtx = null; render(); });
+$("goSearch").addEventListener("click", () => { tab = "search"; listCtx = null; render(); });
+$("mPlay").addEventListener("click", (e) => { e.stopPropagation(); toggle(); });
+$("mini").addEventListener("click", () => { $("full").style.display = "flex"; });
+$("fClose").addEventListener("click", () => { $("full").style.display = "none"; });
+$("fMore").addEventListener("click", () => curTrack() && openSheet(curTrack()));
+$("bPlay").addEventListener("click", toggle);
+$("bNext").addEventListener("click", () => next(false));
+$("bPrev").addEventListener("click", prev);
+$("bShuf").addEventListener("click", () => { shuffle = !shuffle; paintPlayer(); });
+$("bRep").addEventListener("click", () => { repeat = (repeat + 1) % 3; toast(["Repeat বন্ধ", "সব গান Repeat", "এই গান Repeat"][repeat]); paintPlayer(); });
+$("bLike").addEventListener("click", () => curTrack() && toggleLike(curTrack()));
+$("upnext").addEventListener("click", (e) => { const el = e.target.closest("[data-i]"); if (el) { qi = +el.dataset.i; load(true); } });
+
+paintPlay();
+render();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+</script>
+</body>
+</html>
